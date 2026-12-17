@@ -6,7 +6,7 @@ This is a JSON REST API built with Node.js, Express, and MySQL/MariaDB for XAMPP
 
 ## Requirements
 
-- XAMPP with Apache and MySQL started (the API connects to MySQL on port `3306` by default)
+- XAMPP with MySQL started (the API connects to port `3306` by default; Apache is not needed)
 - Node.js 20 or newer
 - npm
 
@@ -17,6 +17,8 @@ This is a JSON REST API built with Node.js, Express, and MySQL/MariaDB for XAMPP
 3. Install packages with `npm install`.
 4. Start the API with `npm run dev` (or `npm start`).
 5. Check `GET http://localhost:3000/api/health`.
+
+The Postman request collection is in `postman/FixedForReal.postman_collection.json`. Set `baseUrl` to `http://localhost:3000/api`, then use the bearer token and IDs returned by the requests when completing the workflow.
 
 The seed script creates `leader@example.com` and `worker@example.com`, both with the local demo password `password`. Change these credentials before sharing the API outside your own machine.
 

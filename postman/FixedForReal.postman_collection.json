@@ -1,0 +1,110 @@
+{
+  "info": {
+    "_postman_id": "c363feea-78bb-41a5-bccf-b985dbf7fca2",
+    "name": "FixedForReal API",
+    "description": "Manual requests for the FixedForReal report, assignment and resident confirmation workflow. Set baseUrl and copy token/IDs from responses between requests.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000/api" },
+    { "key": "token", "value": "" },
+    { "key": "problemId", "value": "1" },
+    { "key": "workerId", "value": "2" }
+  ],
+  "item": [
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Register resident",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Aline Resident\",\n  \"email\": \"aline@example.com\",\n  \"password\": \"ResidentPass123!\"\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{baseUrl}}/auth/register"
+          }
+        },
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"leader@example.com\",\n  \"password\": \"password\"\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reports and workflow",
+      "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] },
+      "item": [
+        {
+          "name": "List workers (leader)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/users/workers" }
+        },
+        {
+          "name": "Create report (resident)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"title\": \"Broken public tap\",\n  \"description\": \"No water since Monday\",\n  \"category\": \"water\",\n  \"location\": \"Near the primary school\"\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{baseUrl}}/problems"
+          }
+        },
+        {
+          "name": "List reports",
+          "request": { "method": "GET", "url": "{{baseUrl}}/problems?status=open" }
+        },
+        {
+          "name": "View report and history",
+          "request": { "method": "GET", "url": "{{baseUrl}}/problems/{{problemId}}" }
+        },
+        {
+          "name": "Edit open report (reporter)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"description\": \"No water since Monday morning\"\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{baseUrl}}/problems/{{problemId}}"
+          }
+        },
+        {
+          "name": "Assign worker (leader)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"workerId\": {{workerId}}\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{baseUrl}}/problems/{{problemId}}/assign"
+          }
+        },
+        {
+          "name": "Mark repaired (assigned worker)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"note\": \"Replaced the tap valve\"\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{baseUrl}}/problems/{{problemId}}/repair"
+          }
+        },
+        {
+          "name": "Confirm repair (reporter)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"works\": true,\n  \"note\": \"Water is running again\"\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{baseUrl}}/problems/{{problemId}}/confirm"
+          }
+        },
+        {
+          "name": "Delete report (reporter while open, or leader)",
+          "request": { "method": "DELETE", "url": "{{baseUrl}}/problems/{{problemId}}" }
+        }
+      ]
+    },
+    {
+      "name": "Health",
+      "request": { "method": "GET", "url": "{{baseUrl}}/health" }
+    }
+  ]
+}
