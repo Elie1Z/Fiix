@@ -1,4 +1,4 @@
-const bcrypt = require('bcrypt');
+const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const pool = require('../config/db');
 
@@ -15,7 +15,7 @@ async function register(req, res, next) {
       data: { id: result.insertId, name, email: email.toLowerCase(), role: 'resident' },
     });
   } catch (error) {
-    if (error.code === 'ER_DUP_ENTRY') {
+    if (error.code === 'ER_DUP_ENTRY' || error.code === '23505') {
       return res.status(409).json({ success: false, message: 'Email already used' });
     }
     return next(error);

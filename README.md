@@ -22,6 +22,12 @@ The Postman request collection is in `postman/FixedForReal.postman_collection.js
 
 The seed script creates `leader@example.com` and `worker@example.com`, both with the local demo password `password`. Change these credentials before sharing the API outside your own machine.
 
+## Production deployment
+
+The API supports PostgreSQL for hosting while keeping MySQL as the default local XAMPP database. Create a PostgreSQL database, run `database/postgres/schema.sql` and `database/postgres/seed.sql`, then deploy the repository to Render using `render.yaml`. Set `DATABASE_URL` to the database's pooled connection string in Render; the blueprint generates `JWT_SECRET` and selects PostgreSQL. Never put production secrets in Git.
+
+The database schema is kept in sync between `database/schema.sql` (XAMPP MySQL/MariaDB) and `database/postgres/` (hosted PostgreSQL).
+
 ## API
 
 All endpoints start with `/api`. Register and login are public; all other endpoints require `Authorization: Bearer <token>`.
