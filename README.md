@@ -18,7 +18,7 @@ This is a JSON REST API built with Node.js, Express, and MySQL/MariaDB for XAMPP
 4. Start the API with `npm run dev` (or `npm start`).
 5. Check `GET http://localhost:3000/api/health`.
 
-The seed script creates one leader and one worker. Set their passwords before first use by updating the seeded bcrypt hashes; the SQL file documents the expected local demo credentials and hash generation steps.
+The seed script creates `leader@example.com` and `worker@example.com`, both with the local demo password `password`. Change these credentials before sharing the API outside your own machine.
 
 ## API
 
