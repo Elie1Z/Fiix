@@ -1,0 +1,58 @@
+# FixedForReal API
+
+FixedForReal keeps a clear record of public tap and street light problems. A report stays open until the resident who reported it confirms that the repair works.
+
+This is a JSON REST API built with Node.js, Express, and MySQL/MariaDB for XAMPP. It has no web page. Use Postman or another HTTP client to call it.
+
+## Requirements
+
+- XAMPP with Apache and MySQL started (the API connects to MySQL on port `3306` by default)
+- Node.js 20 or newer
+- npm
+
+## Local setup
+
+1. In phpMyAdmin, create a database named `fixedforreal`, then import `database/schema.sql` followed by `database/seed.sql`.
+2. Copy `.env.example` to `.env`. Set a private `JWT_SECRET` and update the database settings if your XAMPP configuration differs.
+3. Install packages with `npm install`.
+4. Start the API with `npm run dev` (or `npm start`).
+5. Check `GET http://localhost:3000/api/health`.
+
+The seed script creates one leader and one worker. Set their passwords before first use by updating the seeded bcrypt hashes; the SQL file documents the expected local demo credentials and hash generation steps.
+
+## API
+
+All endpoints start with `/api`. Register and login are public; all other endpoints require `Authorization: Bearer <token>`.
+
+| Method | Path | Access | Purpose |
+| --- | --- | --- | --- |
+| POST | `/auth/register` | Public | Create a resident account |
+| POST | `/auth/login` | Public | Log in and receive a one-day token |
+| GET | `/users/workers` | Leader | List workers for assignment |
+| POST | `/problems` | Resident | Report a problem |
+| GET | `/problems` | Signed in | List reports; supports `status` and `category` filters |
+| GET | `/problems/:id` | Signed in | View one report and its action history |
+| PATCH | `/problems/:id` | Reporter, while open | Edit report details |
+| DELETE | `/problems/:id` | Reporter while open, or leader | Delete a report |
+| PATCH | `/problems/:id/assign` | Leader | Assign the report to a worker (`workerId`) |
+| PATCH | `/problems/:id/repair` | Assigned worker | Mark it repaired (optional `note`) |
+| POST | `/problems/:id/confirm` | Reporter | Confirm or reject repair (`works`, optional `note`) |
+
+Problem states follow `open -> assigned -> repaired -> closed`. A rejected repair returns to `assigned`. Errors use a JSON body such as `{ "success": false, "message": "..." }` and the status codes in the requirements (400, 401, 403, 404, 409, 429, 500).
+
+## Project layout
+
+```text
+src/
+  config/       Database connection
+  controllers/  Request handlers
+  middleware/   Authentication, roles, validation and errors
+  routes/       API routes
+  app.js
+  server.js
+database/
+  schema.sql
+  seed.sql
+```
+
+Never commit `.env`. Public registration always creates resident accounts; create leader and worker accounts in advance.
