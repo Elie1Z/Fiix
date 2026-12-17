@@ -48,4 +48,23 @@ async function login(req, res, next) {
   }
 }
 
-module.exports = { register, login };
+async function changePassword(req, res, next) {
+  try {
+    const { currentPassword, newPassword } = req.body;
+    const [users] = await pool.execute(
+      'SELECT password_hash FROM users WHERE id = ?',
+      [req.user.id],
+    );
+    if (!users.length || !(await bcrypt.compare(currentPassword, users[0].password_hash))) {
+      return res.status(401).json({ success: false, message: 'Current password is incorrect' });
+    }
+
+    const passwordHash = await bcrypt.hash(newPassword, 12);
+    await pool.execute('UPDATE users SET password_hash = ? WHERE id = ?', [passwordHash, req.user.id]);
+    return res.json({ success: true, message: 'Password updated' });
+  } catch (error) {
+    return next(error);
+  }
+}
+
+module.exports = { register, login, changePassword };

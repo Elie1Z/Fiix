@@ -36,6 +36,7 @@ All endpoints start with `/api`. Register and login are public; all other endpoi
 | --- | --- | --- | --- |
 | POST | `/auth/register` | Public | Create a resident account |
 | POST | `/auth/login` | Public | Log in and receive a one-day token |
+| POST | `/auth/change-password` | Signed in | Change your password (`currentPassword`, `newPassword`) |
 | GET | `/users/workers` | Leader | List workers for assignment |
 | POST | `/problems` | Resident | Report a problem |
 | GET | `/problems` | Signed in | List reports; supports `status` and `category` filters |

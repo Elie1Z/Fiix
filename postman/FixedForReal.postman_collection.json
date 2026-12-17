@@ -32,6 +32,16 @@
             "body": { "mode": "raw", "raw": "{\n  \"email\": \"leader@example.com\",\n  \"password\": \"password\"\n}", "options": { "raw": { "language": "json" } } },
             "url": "{{baseUrl}}/auth/login"
           }
+        },
+        {
+          "name": "Change my password",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"currentPassword\": \"YOUR_CURRENT_PASSWORD\",\n  \"newPassword\": \"YOUR_MEMORABLE_PASSWORD\"\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{baseUrl}}/auth/change-password"
+          }
         }
       ]
     },

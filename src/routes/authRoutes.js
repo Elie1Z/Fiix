@@ -1,7 +1,8 @@
 const express = require('express');
 const rateLimit = require('express-rate-limit');
 const { body, validationResult } = require('express-validator');
-const { register, login } = require('../controllers/authController');
+const { register, login, changePassword } = require('../controllers/authController');
+const { authenticate } = require('../middleware/auth');
 const validate = require('../middleware/validate');
 
 const router = express.Router();
@@ -27,5 +28,10 @@ router.post('/login', loginLimit,
   body('email').trim().isEmail().normalizeEmail().withMessage('A valid email is required'),
   body('password').isString().notEmpty().withMessage('Password is required'),
   collectErrors, validate, login);
+
+router.post('/change-password', authenticate,
+  body('currentPassword').isString().notEmpty().withMessage('Current password is required'),
+  body('newPassword').isString().isLength({ min: 8, max: 72 }).withMessage('New password must be 8 to 72 characters'),
+  collectErrors, validate, changePassword);
 
 module.exports = router;
