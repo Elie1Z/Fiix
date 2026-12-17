@@ -3,6 +3,8 @@ const cors = require('cors');
 const helmet = require('helmet');
 const pool = require('./config/db');
 const authRoutes = require('./routes/authRoutes');
+const problemRoutes = require('./routes/problemRoutes');
+const userRoutes = require('./routes/userRoutes');
 const { notFound, errorHandler } = require('./middleware/errors');
 
 const app = express();
@@ -21,6 +23,8 @@ app.get('/api/health', async (req, res, next) => {
 });
 
 app.use('/api/auth', authRoutes);
+app.use('/api/users', userRoutes);
+app.use('/api/problems', problemRoutes);
 app.use(notFound);
 app.use(errorHandler);
 
